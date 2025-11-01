@@ -1,0 +1,37 @@
+# Production Docker Compose for ATS Streamlit app
+version: "3.8"
+
+services:
+  ats-app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    image: ats-streamlit:latest
+    container_name: ats-streamlit
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_SERVER_ENABLE_CORS=false
+      - STREAMLIT_SERVER_RUN_ON_SAVE=false
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
